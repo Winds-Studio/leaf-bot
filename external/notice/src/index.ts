@@ -1,10 +1,11 @@
+import "dayjs/locale/zh-cn";
+
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
-import "dayjs/locale/zh-cn";
-import { Octokit } from "octokit";
 import type { Context } from "koishi";
 import { Schema } from "koishi";
-import { type GitHubPushEvent } from "koishi-plugin-adapter-github";
+import type { GitHubPushEvent } from "koishi-plugin-adapter-github";
+import { Octokit } from "octokit";
 
 export const name = "notice";
 
@@ -14,10 +15,8 @@ export interface Config {
 }
 
 export const Config: Schema<Config> = Schema.object({
-  groups: Schema.array(Schema.string().required())
-    .default([])
-    .description("接收更新通知的群频道 ID 列表。"),
-  botSid: Schema.string().required().description("用于发送通知的 Bot SID。"),
+  groups: Schema.array(Schema.string().required()).default([]).description("接收更新通知的群频道 ID 列表。"),
+  botSid: Schema.string().required().description("用于发送通知的 Bot SID。")
 });
 
 dayjs.extend(relativeTime);
@@ -30,21 +29,17 @@ async function formatLeafBuildMessage() {
   const repo = "Leaf";
   const { data: releaseData } = await octokit.rest.repos.getLatestRelease({
     owner,
-    repo,
+    repo
   });
 
-  const jarAsset = releaseData.assets?.find((asset) =>
-    /^leaf-.+-\d+\.jar$/i.test(asset.name),
-  );
+  const jarAsset = releaseData.assets?.find((asset) => /^leaf-.+-\d+\.jar$/i.test(asset.name));
 
   const tagVersion = (releaseData.tag_name || "").replace(/^ver\//, "");
   const parsed = jarAsset?.name.match(/^leaf-(.+)-(\d+)\.jar$/i);
   const version = parsed?.[1] || tagVersion || "未知";
   const build = parsed?.[2] || "未知";
   const publishTime = releaseData.published_at || releaseData.created_at;
-  const datetime = publishTime
-    ? dayjs(publishTime).format("YYYY-MM-DD HH:mm")
-    : "未知";
+  const datetime = publishTime ? dayjs(publishTime).format("YYYY-MM-DD HH:mm") : "未知";
   const relative = publishTime ? dayjs(publishTime).fromNow() : "未知";
 
   const commitRef = releaseData.target_commitish;
@@ -53,7 +48,7 @@ async function formatLeafBuildMessage() {
     const { data: commitData } = await octokit.rest.repos.getCommit({
       owner,
       repo,
-      ref: commitRef,
+      ref: commitRef
     });
     const shortSha = (commitData.sha || "").slice(0, 7) || "unknown";
     const title = commitData.commit?.message?.split("\n")[0] || "无提交信息";
@@ -73,7 +68,7 @@ async function formatLeafBuildMessage() {
     summary,
     "",
     "「下载」",
-    downloadUrl,
+    downloadUrl
   ].join("\n");
 }
 
@@ -85,7 +80,7 @@ function formatPushMessage(event: GitHubPushEvent) {
   const branch = push.ref?.replace(/^refs\/heads\//, "") || "";
   const version = branch.slice(4);
   const commitMessage = push.headCommit?.message?.split("\n")[0] || "无";
-  const commitUrl: string = push.headCommit?.url || "无";
+  const commitUrl: unknown = push.headCommit?.url;
 
   return [
     "🌿 Leaf 更新推送",
@@ -98,7 +93,7 @@ function formatPushMessage(event: GitHubPushEvent) {
     commitMessage,
     "",
     "「链接」",
-    commitUrl,
+    typeof commitUrl === "string" && commitUrl ? commitUrl : "无"
   ].join("\n");
 }
 

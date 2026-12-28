@@ -32,6 +32,7 @@ plugins:
     ~auth:as3r4a: {}
     config:a15noe: {}
     console:xd65d5:
+      devMode: false
       open: true
       uiPath: /manager
       selfUrl: ${{ env.CONSOLE_URL }}
@@ -42,6 +43,8 @@ plugins:
     logger:36kg7f: {}
     insight:74empp: {}
     market:qkydiz:
+      registry:
+        endpoint: https://registry.npmjs.org
       search:
         endpoint: https://koishi-registry.yumetsuki.moe/index.json
     notifier:p0qnop: {}

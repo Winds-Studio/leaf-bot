@@ -1,11 +1,11 @@
-import { Octokit } from "@octokit/rest";
 import { RequestError } from "@octokit/request-error";
+import { Octokit } from "@octokit/rest";
 import type { Context, Session } from "koishi";
 import { Schema } from "koishi";
 
 export const name = "approve";
 
-export interface Config {}
+export type Config = Record<string, unknown>;
 
 export const Config: Schema<Config> = Schema.object({});
 
@@ -22,9 +22,7 @@ type CacheEntry<T> = {
 };
 
 const createCachedFetcher = <T>(
-  fetcher: (
-    headers: Record<string, string>,
-  ) => Promise<{ value: T; etag?: string; lastModified?: string }>,
+  fetcher: (headers: Record<string, string>) => Promise<{ value: T; etag?: string; lastModified?: string }>
 ) => {
   let cache: CacheEntry<T> | null = null;
   let inflight: Promise<CacheEntry<T>> | null = null;
@@ -53,14 +51,14 @@ const createCachedFetcher = <T>(
           expiresAt: Date.now() + cacheTtlMs,
           value: result.value,
           etag: result.etag,
-          lastModified: result.lastModified,
+          lastModified: result.lastModified
         };
         return cache;
       } catch (error: unknown) {
         if (error instanceof RequestError && error.status === 304 && cache) {
           cache = {
             ...cache,
-            expiresAt: Date.now() + cacheTtlMs,
+            expiresAt: Date.now() + cacheTtlMs
           };
           return cache;
         }
@@ -78,13 +76,13 @@ const getDefaultBranch = createCachedFetcher(async (headers) => {
   const repoInfo = await octokit.rest.repos.get({
     owner: repoOwner,
     repo: repoName,
-    headers,
+    headers
   });
 
   return {
     value: repoInfo.data.default_branch,
     etag: repoInfo.headers.etag,
-    lastModified: repoInfo.headers["last-modified"],
+    lastModified: repoInfo.headers["last-modified"]
   };
 });
 
@@ -100,7 +98,7 @@ const getLatestCommit = createCachedFetcher(async (headers) => {
     owner: repoOwner,
     repo: repoName,
     ref: defaultBranch,
-    headers,
+    headers
   });
   const latestSha = commitInfo.data.sha;
 
@@ -108,10 +106,10 @@ const getLatestCommit = createCachedFetcher(async (headers) => {
     value: {
       latestSha,
       shortSha: latestSha.substring(0, 7),
-      defaultBranch,
+      defaultBranch
     } satisfies CommitInfo,
     etag: commitInfo.headers.etag,
-    lastModified: commitInfo.headers["last-modified"],
+    lastModified: commitInfo.headers["last-modified"]
   };
 });
 
@@ -133,12 +131,10 @@ const handleEvent = async (ctx: Context, session: Session) => {
       logger.info(`已通过 ${session.userId} 的加群请求，SHA: ${applyMessage}`);
     } else {
       await session.bot.handleGuildMemberRequest(session.messageId, false);
-      logger.info(
-        `已拒绝 ${session.userId} 的加群请求。错误 SHA: ${applyMessage}，期望: ${shortSha} 或 ${latestSha}`,
-      );
+      logger.info(`已拒绝 ${session.userId} 的加群请求。错误 SHA: ${applyMessage}，期望: ${shortSha} 或 ${latestSha}`);
     }
   } catch (error) {
-    logger.warn(`获取 GitHub 最新 commit 失败: ${error}`);
+    logger.warn(`获取 GitHub 最新 commit 失败: ${String(error)}`);
   }
 };
 

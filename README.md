@@ -1,7 +1,22 @@
-# Koishi 模板仓库
+# Leaf Bot
 
-本仓库包含了 Koishi 的模板项目。
+使用 Bun 1.5.0 运行 Koishi，无需 Node.js 或 Yarn。
 
-## 使用教程
+```sh
+bun install --frozen-lockfile
+bun run dev
+```
 
-<https://koishi.chat/manual/starter/boilerplate.html>
+启动前在项目根目录创建 `.env`，填写 `koishi.yml` 引用的变量：
+
+- GitHub：`GITHUB_TOKEN`、`WEBHOOK_SECRET`
+- OneBot：`ONEBOT_ENDPOINT_ID1`、`ONEBOT_SELF_ID1`、`ONEBOT_TOKEN_ID1`
+- 通知群：`NOTICE_GROUPS`（多个群号用英文逗号分隔）
+- 控制台：`CONSOLE_URL`。默认路径为 `/manager`，未开启鉴权，不要直接暴露到公网。
+
+`bun run dev` 直接加载本地 TypeScript 插件，控制台使用预构建资源。
+`bun fmt` 格式化项目，`bun fmt --check` 只检查格式，`bun lint` 执行含类型信息的规则，`bun check` 单独检查类型。
+`bun run build` 检查类型并生成 `external/*/lib`，`bun run clean` 清理构建产物。
+生产环境用 `bun run start` 启动；发布包已包含编译后的插件和运行依赖。
+
+升级 GitHub 适配器时，需同步检查 `patches/` 中的 `ignoreBotSelf` 补丁及根目录和 `external/notice` 的版本。

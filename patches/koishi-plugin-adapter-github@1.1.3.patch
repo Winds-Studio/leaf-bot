@@ -1,5 +1,5 @@
 diff --git a/lib/config.d.ts b/lib/config.d.ts
-index e399ebc7544a3fdffe9f0be61f9ada79afed7b14..955d4d155244c50aa0e584dca915bfa1cd6d1b8e 100644
+index e399ebc..955d4d1 100644
 --- a/lib/config.d.ts
 +++ b/lib/config.d.ts
 @@ -17,6 +17,7 @@ export interface Config {
@@ -11,7 +11,7 @@ index e399ebc7544a3fdffe9f0be61f9ada79afed7b14..955d4d155244c50aa0e584dca915bfa1
      ignoreNetworkWarnings?: boolean;
  }
 diff --git a/lib/index.js b/lib/index.js
-index bb6fa705a2722ed966fac61e2d84a2b09c4aeb1e..98307a13c040988074cf705034f0032482d683c8 100644
+index 017161f..0b3a186 100644
 --- a/lib/index.js
 +++ b/lib/index.js
 @@ -1274,7 +1274,8 @@ var Config = import_koishi3.Schema.intersect([
