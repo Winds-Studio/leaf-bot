@@ -20,3 +20,17 @@ bun run dev
 生产环境用 `bun run start` 启动；发布包已包含编译后的插件和运行依赖。
 
 升级 GitHub 适配器时，需同步检查 `patches/` 中的 `ignoreBotSelf` 补丁及根目录和 `external/notice` 的版本。
+
+## Discord · Spark
+
+`external/spark` 是独立部署的私有子模块，不参与 Koishi 的依赖安装、编译及公开发布。仅运行 Koishi 无需子模块权限。
+
+有权限的维护者可执行：
+
+```sh
+git submodule update --init external/spark
+(cd external/spark && bun install --frozen-lockfile && bun run build)
+bun run spark
+```
+
+环境变量和单独运行方式见 `external/spark/README.md`。不要把密钥或运行数据放进 Git。

@@ -1,0 +1,4 @@
+[submodule "external/spark"]
+	path = external/spark
+	url = ../leaf-bot-spark.git
+	branch = main

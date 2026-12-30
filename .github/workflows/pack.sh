@@ -5,6 +5,7 @@ bundle="$RUNNER_TEMP/bundle"
 mkdir -p "$bundle"
 cp -R package.json bun.lock bunfig.toml patches koishi.yml README.md "$bundle/"
 for plugin in external/*; do
+  [[ "$plugin" == external/spark ]] && continue
   mkdir -p "$bundle/$plugin"
   cp -R "$plugin/package.json" "$plugin/lib" "$bundle/$plugin/"
 done
