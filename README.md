@@ -23,14 +23,13 @@ bun run dev
 
 ## Discord · Spark
 
-`external/spark` 是独立部署的私有子模块，不参与 Koishi 的依赖安装、编译及公开发布。仅运行 Koishi 无需子模块权限。
+`external/spark` 是私有的 Koishi 插件。它与 Leaf bot 一起启停，不再单独启动 Discord 机器人。公开构建不包含此子模块，示例配置默认禁用，普通 Koishi 部署不需要子模块权限。
 
 有权限的维护者可执行：
 
 ```sh
 git submodule update --init external/spark
 (cd external/spark && bun install --frozen-lockfile && bun run build)
-bun run spark
 ```
 
-环境变量和单独运行方式见 `external/spark/README.md`。不要把密钥或运行数据放进 Git。
+在 `koishi.yml` 里去掉 `'~./external/spark:spark1'` 的 `~`，按 `external/spark/README.md` 配置 Spark 的环境文件和数据目录，然后在 MCSM 重启 Leaf bot（或执行 `bun run start`）。更新插件后先执行 `bun run spark:build`，不用重启独立服务。不要同时启动旧的 Spark 服务，也不要把密钥或运行数据放进 Git。

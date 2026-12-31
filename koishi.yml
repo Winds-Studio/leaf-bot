@@ -1,4 +1,5 @@
 plugins:
+  '~./external/spark:spark1': {}
   group:server:
     server:1juxad:
       port: 4536

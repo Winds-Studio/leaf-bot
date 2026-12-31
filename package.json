@@ -31,8 +31,6 @@
     "pub": "bun publish --recursive",
     "dev": "NODE_ENV=development bun --bun koishi start",
     "start": "bun --bun koishi start",
-    "spark": "bun external/spark/lib/index.js",
-    "spark:dev": "bun external/spark/src/index.ts",
     "spark:check": "bun external/spark/src/check.ts",
     "spark:build": "bun run --cwd external/spark build",
     "spark:docs": "bun run --cwd external/spark spark:docs"
